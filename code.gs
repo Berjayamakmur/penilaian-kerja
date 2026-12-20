@@ -55,36 +55,6 @@ function doGet(e) {
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
-// API JSON untuk frontend yang di-host di luar Apps Script (mis. Vercel).
-// Body (text/plain): {"fn":"namaFungsi","args":[...]} -> balasan JSON {success,message,data}
-var API_FUNCS_ = {
-  login: login, logout: logout, changePassword: changePassword, getInitData: getInitData,
-  getDashboardData: getDashboardData, getKaryawanList: getKaryawanList, getKaryawanLookup: getKaryawanLookup,
-  saveKaryawan: saveKaryawan, setKaryawanStatus: setKaryawanStatus, getKriteria: getKriteria,
-  saveKriteria: saveKriteria, setKriteriaStatus: setKriteriaStatus, savePeriode: savePeriode,
-  getUserList: getUserList, saveUser: saveUser, resetPassword: resetPassword, getBawahan: getBawahan,
-  getPenilaianList: getPenilaianList, getLaporanExport: getLaporanExport, getPenilaianDetail: getPenilaianDetail,
-  savePenilaian: savePenilaian, approvePenilaian: approvePenilaian, revisiPenilaian: revisiPenilaian,
-  saveKriteriaRekan: saveKriteriaRekan, setKriteriaRekanStatus: setKriteriaRekanStatus, getRekanList: getRekanList,
-  getRekanDetail: getRekanDetail, saveRekan: saveRekan, getRekapRekan: getRekapRekan, getRekanSummary: getRekanSummary,
-  getPartisipasiRekan: getPartisipasiRekan, getPartisipasiDetail: getPartisipasiDetail,
-  uploadFoto: uploadFoto, hapusFoto: hapusFoto
-};
-
-function doPost(e) {
-  var out;
-  try {
-    var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-    var fn = String(body.fn || '');
-    if (!Object.prototype.hasOwnProperty.call(API_FUNCS_, fn)) throw new Error('Fungsi tidak dikenal: ' + fn);
-    var args = Array.isArray(body.args) ? body.args : [];
-    out = API_FUNCS_[fn].apply(null, args);
-  } catch (ex) {
-    out = err_(ex);
-  }
-  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
-}
-
 // Dipakai jika nanti UI dipecah modular: <?!= include('css'); ?>
 function include(namaFile) {
   return HtmlService.createHtmlOutputFromFile(namaFile).getContent();
