@@ -1006,8 +1006,6 @@ function activePeriode() { for (var i = 0; i < S.periode.length; i++) { if (S.pe
 function periodeName(id) { for (var i = 0; i < S.periode.length; i++) { if (S.periode[i].ID_Periode === id) return S.periode[i].Nama_Periode; } return id || '-'; }
 
 // ======================= JEMBATAN BACKEND (Canvas-safe) =======================
-// URL Web App Apps Script (/exec) — dipakai saat halaman di-host di luar Apps Script (Vercel)
-var GAS_API_URL = 'https://script.google.com/macros/s/AKfycbysCd8zujY092Ym4Akrp9m9TEUkhUX0BnNzoXENbORvIRhSR2bO78xwMEbu2JEEjLclOg/exec';
 function api(fn, args, onOk, onErr) {
   args = args || [];
   function handleErr(msg) {
@@ -1028,22 +1026,6 @@ function api(fn, args, onOk, onErr) {
       })
       .withFailureHandler(function (e) { handleErr(e && e.message ? e.message : String(e)); });
     runner[fn].apply(runner, args);
-  } else if (GAS_API_URL && location.protocol.indexOf('http') === 0) {
-    // Di-host di luar Apps Script (mis. Vercel): panggil doPost lewat fetch.
-    // Content-Type text/plain agar tidak memicu preflight CORS.
-    fetch(GAS_API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ fn: fn, args: args }),
-      redirect: 'follow'
-    })
-      .then(function (r) { if (!r.ok) throw new Error('Server error ' + r.status); return r.json(); })
-      .then(function (res) {
-        if (!res) { handleErr('Respon kosong dari server.'); return; }
-        if (!res.success) { handleErr(res.message); return; }
-        if (onOk) onOk(res.data, res.message);
-      })
-      .catch(function (e) { handleErr('Gagal menghubungi server: ' + (e && e.message ? e.message : String(e))); });
   } else {
     // Mode preview (Canvas / tanpa Apps Script): tidak ada backend, kembalikan null
     setTimeout(function () { if (onOk) onOk(null, 'preview'); }, 250);
