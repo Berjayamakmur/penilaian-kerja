@@ -1,0 +1,16 @@
+# Abaikan semua file secara default
+**/**
+
+# Hanya izinkan file Google Apps Script & konfigurasi manifest
+!appsscript.json
+!code.gs
+!setup.gs
+!index.html
+!*.gs
+!*.html
+
+# Pastikan folder git & workflow selalu diabaikan
+.git/**
+.github/**
+node_modules/**
+README.md
